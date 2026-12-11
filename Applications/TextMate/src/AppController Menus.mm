@@ -104,11 +104,15 @@ static NSString* NameForLocaleIdentifier (NSString* languageCode)
 
 - (void)takeUniversalThemeUUIDFrom:(id)sender
 {
+	// Switch appearance so the picked theme is visible right away
+	[NSUserDefaults.standardUserDefaults setObject:@"light" forKey:@"themeAppearance"];
 	[NSUserDefaults.standardUserDefaults setObject:[sender representedObject] forKey:@"universalThemeUUID"];
 }
 
 - (void)takeDarkThemeUUIDFrom:(id)sender
 {
+	// Switch appearance so the picked theme is visible right away
+	[NSUserDefaults.standardUserDefaults setObject:@"dark" forKey:@"themeAppearance"];
 	[NSUserDefaults.standardUserDefaults setObject:[sender representedObject] forKey:@"darkModeThemeUUID"];
 }
 
