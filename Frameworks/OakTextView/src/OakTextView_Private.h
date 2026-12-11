@@ -325,6 +325,7 @@ struct diagnostic_banner_t
 	OakThemeEnvironment* _lspTheme;
 	NSUInteger _lspInitialPrefixLength;
 	NSString* _lspFilterPrefix;
+	NSTimer* _lspAutoCompleteTimer;
 
 	// = Custom Formatter =
 
@@ -438,6 +439,7 @@ struct diagnostic_banner_t
 
 @interface OakTextView (Completion)
 - (void)lspComplete:(id)sender;
+- (void)scheduleLSPAutoCompletion;
 - (void)ensureCompletionPopup;
 - (NSPoint)caretPointForCompletionPopup;
 @end

@@ -25,7 +25,7 @@ static NSDictionary* default_settings ()
 		kUserDefaultsFileBrowserPlacementKey:    @"right",
 		kUserDefaultsShowFileExtensionsKey:      @NO,
 		kUserDefaultsEnvironmentVariablesKey:    default_environment(),
-		kUserDefaultsDisableBundleUpdatesKey:    @NO,
+		kUserDefaultsDisableBundleUpdatesKey:    @YES,
 		kUserDefaultsDisableRMateServerKey:      @NO,
 		kUserDefaultsRMateServerListenKey:       kRMateServerListenLocalhost,
 		kUserDefaultsRMateServerPortKey:         @"52698",

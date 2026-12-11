@@ -524,7 +524,7 @@ namespace
 	_needsCreateBundlesIndex = YES;
 	[self createBundlesIndex:self];
 
-	if(![[NSFileManager defaultManager] fileExistsAtPath:_remoteIndexPath])
+	if(self.autoUpdateBundles && ![[NSFileManager defaultManager] fileExistsAtPath:_remoteIndexPath])
 	{
 		[[NSFileManager defaultManager] createDirectoryAtPath:[_remoteIndexPath stringByDeletingLastPathComponent] withIntermediateDirectories:YES attributes:nil error:nil];
 		[self tryUpdateBundleIndexAndCallback:^(BOOL wasUpdated){

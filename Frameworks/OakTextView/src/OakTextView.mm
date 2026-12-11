@@ -2190,6 +2190,13 @@ static void update_menu_key_equivalents (NSMenu* menu, std::multimap<std::string
 	[self recordSelector:@selector(insertText:) withArgument:[NSString stringWithCxxString:str]];
 	bool autoPairing = !macroRecordingArray && ![NSUserDefaults.standardUserDefaults boolForKey:kUserDefaultsDisableTypingPairsKey];
 	documentView->insert_with_pairing(str, [self indentCorrections], autoPairing, to_s([self scopeAttributes]));
+
+	if(!str.empty() && str.size() <= 64 && str.find('\n') == std::string::npos)
+	{
+		char last = str.back();
+		if(isalnum((unsigned char)last) || last == '_' || last == '@' || last == '.')
+			[self scheduleLSPAutoCompletion];
+	}
 }
 
 - (IBAction)toggleCurrentFolding:(id)sender

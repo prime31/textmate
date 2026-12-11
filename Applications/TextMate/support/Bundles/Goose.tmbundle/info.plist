@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>description</key>
+	<string>The Goose programming language: syntax highlighting, comments, indentation and folding.</string>
+	<key>name</key>
+	<string>Goose</string>
+	<key>uuid</key>
+	<string>2931ACFF-E24F-4759-9D33-4AE37E5A594E</string>
+</dict>
+</plist>

@@ -148,6 +148,14 @@ textmate_embed(TextMate PrivilegedTool "Resources")
 textmate_embed(TextMate Dialog "PlugIns" DIRECTORY)
 textmate_embed(TextMate Dialog2 "PlugIns" DIRECTORY)
 
+# Bundled language support, loaded from Contents/SharedSupport/Bundles
+add_custom_command(TARGET TextMate POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E make_directory
+    "$<TARGET_BUNDLE_DIR:TextMate>/Contents/SharedSupport/Bundles"
+  COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${CMAKE_CURRENT_SOURCE_DIR}/support/Bundles"
+    "$<TARGET_BUNDLE_DIR:TextMate>/Contents/SharedSupport/Bundles")
+
 # Embedded QuickLook plugin
 textmate_embed(TextMate TextMateQL "Library/QuickLook" DIRECTORY)
 

@@ -2,10 +2,68 @@
 #import "OakTextView_LSPUtilities.h"
 #import <lsp/LSPManager.h>
 #import <lsp/LSPClient.h>
+#import <settings/settings.h>
 
 @implementation OakTextView (Completion)
 
 - (void)lspComplete:(id)sender
+{
+	BOOL isExplicitTrigger = !_lspCompletionPopup || ![_lspCompletionPopup isVisible];
+	[self requestLSPCompletions:isExplicitTrigger autoInsertSingle:isExplicitTrigger];
+}
+
+- (void)lspCompleteAutomatically
+{
+	[self requestLSPCompletions:NO autoInsertSingle:NO];
+}
+
+- (BOOL)documentWantsAutoCompletion
+{
+	OakDocument* doc = self.document;
+	if(!doc || !doc.path)
+		return NO;
+
+	settings_t const settings = settings_for_path(to_s(doc.path), to_s(doc.fileType ?: @""), to_s(doc.directory ?: [doc.path stringByDeletingLastPathComponent]));
+	if(!settings.get("lspAutoComplete", false))
+		return NO;
+
+	return [[LSPManager sharedManager] hasClientForDocument:doc];
+}
+
+- (void)scheduleLSPAutoCompletion
+{
+	[_lspAutoCompleteTimer invalidate];
+	_lspAutoCompleteTimer = nil;
+
+	if(!self.document || _lspCompletionPopup.isVisible)
+		return;
+
+	if(![self documentWantsAutoCompletion])
+		return;
+
+	_lspAutoCompleteTimer = [NSTimer scheduledTimerWithTimeInterval:0.25 target:self selector:@selector(lspAutoCompletionTimerFired:) userInfo:nil repeats:NO];
+}
+
+- (void)lspAutoCompletionTimerFired:(NSTimer*)timer
+{
+	_lspAutoCompleteTimer = nil;
+	if(!documentView || _lspCompletionPopup.isVisible)
+		return;
+
+	size_t caret = documentView->ranges().last().last.index;
+	text::pos_t pos = documentView->convert(caret);
+	std::string line = documentView->substr(documentView->begin(pos.line), caret);
+	if(line.empty())
+		return;
+
+	char last = line.back();
+	if(!(isalnum((unsigned char)last) || last == '_' || last == '@' || last == '.'))
+		return;
+
+	[self lspCompleteAutomatically];
+}
+
+- (void)requestLSPCompletions:(BOOL)notifyWhenEmpty autoInsertSingle:(BOOL)autoInsertSingle
 {
 	if(!documentView)
 		return;
@@ -14,11 +72,9 @@
 	if(!doc)
 		return;
 
-	BOOL isExplicitTrigger = !_lspCompletionPopup || ![_lspCompletionPopup isVisible];
-
 	if(![[LSPManager sharedManager] hasClientForDocument:doc])
 	{
-		if(isExplicitTrigger)
+		if(notifyWhenEmpty)
 			[OakNotificationManager.shared showWithMessage:@"No LSP server for this document" type:3];
 		return;
 	}
@@ -48,12 +104,12 @@
 
 			if(suggestions.count == 0)
 			{
-				if(isExplicitTrigger)
+				if(notifyWhenEmpty)
 					[OakNotificationManager.shared showWithMessage:@"No completions available" type:3];
 				return;
 			}
 
-			[strongSelf showLSPCompletionPopupWithSuggestions:suggestions prefixLength:prefixLen autoInsertSingle:isExplicitTrigger];
+			[strongSelf showLSPCompletionPopupWithSuggestions:suggestions prefixLength:prefixLen autoInsertSingle:autoInsertSingle];
 		}];
 }
 
@@ -149,7 +205,17 @@
 		}];
 	}
 
-	_lspInitialPrefixLength = prefixLen;
+	// Recompute the word prefix here: with automatic completion the user may
+	// have typed more characters since the request was sent.
+	size_t caret = documentView->ranges().last().last.index;
+	text::pos_t caretPos = documentView->convert(caret);
+	std::string caretLine = documentView->substr(documentView->begin(caretPos.line), caret);
+	size_t wordStart = caretLine.size();
+	while(wordStart > 0 && (isalnum(caretLine[wordStart-1]) || caretLine[wordStart-1] == '_'))
+		--wordStart;
+
+	(void)prefixLen;
+	_lspInitialPrefixLength = caretLine.size() - wordStart;
 	_lspFilterPrefix = @"";
 
 	if(autoInsertSingle && items.count == 1)
