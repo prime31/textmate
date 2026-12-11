@@ -148,6 +148,12 @@ textmate_embed(TextMate PrivilegedTool "Resources")
 textmate_embed(TextMate Dialog "PlugIns" DIRECTORY)
 textmate_embed(TextMate Dialog2 "PlugIns" DIRECTORY)
 
+# The Ninja generator does not copy the bundle Info.plist, so do it here
+add_custom_command(TARGET TextMate POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_CURRENT_BINARY_DIR}/Info.plist"
+    "$<TARGET_BUNDLE_DIR:TextMate>/Contents/Info.plist")
+
 # Bundled language support, loaded from Contents/SharedSupport/Bundles
 add_custom_command(TARGET TextMate POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E make_directory
