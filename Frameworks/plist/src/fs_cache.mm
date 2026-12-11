@@ -52,6 +52,10 @@ namespace plist
 		NSDictionary* entries = root[@"entries"];
 		for(NSString* pathKey in entries)
 		{
+			struct stat buf;
+			if(lstat(pathKey.UTF8String, &buf) != 0)
+				continue; // drop stale cache entries for paths that no longer exist
+
 			NSDictionary* node = entries[pathKey];
 			entry_t entry(pathKey.UTF8String);
 
